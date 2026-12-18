@@ -41,7 +41,7 @@ def piano(n,t0,g=0.25,d=3.5,pan=0.0):
         x+=amp*np.sin(2*np.pi*fk*t)*np.exp(-t*(1.1+0.9*k))
     x+=lp(rng.standard_normal(len(t))*np.exp(-t*90),3000)*0.15
     x*=np.minimum(1,t/0.003)
-    add(x*env(len(t),0,0.3),t0,g,pan)
+    add(x*env(len(t),0,0.3),t0,g*1.8,pan)
 def boom(t0,g=0.9,f0=90,f1=32,d=3.0,noise=0.4):
     t=t_(d); f=f1+(f0-f1)*np.exp(-t*6); ph=2*np.pi*np.cumsum(f)/SR
     x=np.sin(ph)*np.exp(-t*1.3)+lp(rng.standard_normal(len(t)),400)*np.exp(-t*7)*noise
@@ -144,6 +144,13 @@ def ir(d=2.6,seed=3):
 wetL=fftconvolve(L,ir(seed=3))[:N]; wetR=fftconvolve(R,ir(seed=4))[:N]
 mL=L*0.8+wetL*0.045; mR=R*0.8+wetR*0.045
 mL=hp(mL,28); mR=hp(mR,28)
+# small-speaker mix: tame sub, lift mids, add audible harmonics of the low end
+def phone(x):
+    lo=lp(x,350,4); rest=x-lo
+    harm=bp(np.tanh(lo*6/ (np.abs(lo).max()+1e-9)),400,2500)*np.abs(lo).max()
+    pres=bp(rest,1500,5000)
+    return lo*0.4+rest*3.2+harm*1.4+pres*1.2
+mL=phone(mL); mR=phone(mR)
 fade=np.ones(N); nf=int(SR*0.8); fade[-nf:]=np.linspace(1,0,nf)
 pk=max(np.abs(mL).max(),np.abs(mR).max())
 mL=np.tanh(mL/pk*1.3)/np.tanh(1.3)*0.89*fade; mR=np.tanh(mR/pk*1.3)/np.tanh(1.3)*0.89*fade
