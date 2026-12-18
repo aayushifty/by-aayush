@@ -1,0 +1,12 @@
+# whitelist: source + final video only
+*
+!.gitignore
+!README.md
+!SPEC.md
+!by_aayush.blend
+!by_aayush_reel_v3.mp4
+!score_norm.wav
+!retime_v2.py
+!encode_reel_music.bat
+!tools/
+!tools/*.py
