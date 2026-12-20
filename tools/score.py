@@ -137,6 +137,32 @@ boom(F(605),1.0,100,28,4.0,0.5)
 strings(['F2','C3','G3','A3','E4'],F(605),DUR-F(605),g=0.16,a=0.15,rl=1.2,cut=2500)
 piano('A5',F(605),0.18,4.0); piano('E5',F(605),0.14,4.0)
 
+
+# --- Christmas layer: glockenspiel + sleigh bells
+def glock(n,t0,g=0.14,pan=0.0):
+    f=hz(mid(n)); t=t_(2.2)
+    x=sum(a*np.sin(2*np.pi*f*r*t)*np.exp(-t*d) for r,a,d in ((1,1,2.2),(2.76,0.35,6),(5.4,0.18,11),(8.9,0.08,18)))
+    add(x*np.minimum(1,t/0.001),t0,g,pan)
+def jingle(t0,g=0.06,pan=0.0):
+    t=t_(0.18); x=np.zeros(len(t))
+    for _ in range(5):
+        o=int(rng.random()*0.03*SR); f=rng.uniform(4200,7800)
+        x[o:]+=np.sin(2*np.pi*f*t[:len(t)-o])*np.exp(-t[:len(t)-o]*38)
+    add(x*0.4+bp(rng.standard_normal(len(t)),7000,14000)*np.exp(-t*30)*0.5,t0,g,pan)
+# cap drop sparkle
+for i,n in enumerate(('G6','C7','E7','G7')): glock(n,F(358)+i*0.07,0.10,0.3)
+# night: tiny bell answer to the piano motif
+for n,tt in (('E6',0.9),('C6',2.4)): glock(n,tt,0.06,-0.3)
+# dawn: sleigh bells on the pulse + glock melody over the swell
+step=60/110/2
+k=0
+tt=F(386)
+while tt<F(521):
+    jingle(tt,0.05+0.03*(k%4==0)+0.04*min(1,(tt-F(386))/4),(-0.4 if k%2 else 0.4)); tt+=step; k+=1
+mel=[('E6',0),('G6',1),('C7',2),('B6',3),('G6',4),('A6',6),('G6',7),('E6',8),('F6',10),('A6',11),('C7',12),('E7',14)]
+for n,b in mel: glock(n,F(400)+b*step*2,0.12,0.2)
+# title: one last bell with AAYUSHIFTY
+glock('A6',F(605),0.12); glock('E7',F(605)+0.12,0.08)
 # --- reverb (generated IR), master
 def ir(d=2.6,seed=3):
     r=np.random.default_rng(seed); t=t_(d); x=r.standard_normal(len(t))*np.exp(-t*2.4)
